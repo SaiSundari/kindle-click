@@ -1291,6 +1291,7 @@ public abstract class HidPeripheral {
         } else {
             deviceName = newDeviceName;
         }
+        if (advertisingRequested && !stopped) startAdvertising();
     }
 
     /**

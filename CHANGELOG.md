@@ -8,6 +8,7 @@
 - Remove verbose BLE protocol debug logs while retaining operational advertising and notification errors.
 - Add unit coverage for request rules, subscription state, page mapping, and stale volume event invalidation.
 - Keep the exported dynamic receiver because Android documents that non-exported receivers can miss broadcasts from privileged apps; the receiver listens only to protected system actions.
+- Add a saved, editable BLE local name; validate it to at most 20 UTF-8 bytes and refresh advertising when it changes.
 
 ## Sai's Matcha Kindle (initial independent adaptation)
 

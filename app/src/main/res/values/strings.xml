@@ -8,6 +8,11 @@
     <string name="ok">OK</string>
     <string name="next_page">Next page</string>
     <string name="previous_page">Previous page</string>
+    <string name="bluetooth_name_label">Bluetooth name</string>
+    <string name="bluetooth_name_hint">Shown in Bluetooth scans (20 UTF-8 bytes max)</string>
+    <string name="save_bluetooth_name">Save</string>
+    <string name="invalid_bluetooth_name">Enter a name from 1 to 20 UTF-8 bytes.</string>
+    <string name="bluetooth_name_saved">Bluetooth name saved.</string>
     <string name="brightness_down">Light −</string>
     <string name="brightness_up">Light +</string>
     <string name="sleep">Sleep (hold)</string>
