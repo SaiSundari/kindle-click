@@ -11,8 +11,10 @@ import java.util.UUID;
 /** Per-Central CCCD state. Android's descriptor value is shared by all Centrals. */
 final class SubscriptionRegistry {
     private final Map<UUID, Set<String>> subscribers = new HashMap<>();
+    private boolean stopped;
 
     synchronized boolean set(final UUID characteristic, final String address, final boolean enabled) {
+        if (stopped) return false;
         Set<String> devices = subscribers.get(characteristic);
         if (enabled) {
             if (devices == null) {
@@ -55,5 +57,8 @@ final class SubscriptionRegistry {
         }
     }
 
-    synchronized void clear() { subscribers.clear(); }
+    synchronized void clear() {
+        stopped = true;
+        subscribers.clear();
+    }
 }

@@ -176,7 +176,7 @@ public final class KindleClickPeripheral extends HidPeripheral {
                 public void run() {
                     pendingPageResend = null;
                     // Not if the phone slept meanwhile (the delay stops counting): the key would come long after
-                    if (SystemClock.elapsedRealtime() - due < PAGE_KEY_RESEND_DELAY_MS) {
+                    if (!isPeripheralStopped() && SystemClock.elapsedRealtime() - due < PAGE_KEY_RESEND_DELAY_MS) {
                         tapKey(code);
                     }
                 }

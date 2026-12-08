@@ -31,6 +31,8 @@ Requirements: JDK 17, Android SDK Platform 35, and the Android SDK build tools i
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. No release signing key is read from the project or included.
 
+See [TESTING.md](TESTING.md) for the latest observed test/build/lint results and the Android phone and Kindle checks that remain. Automated JVM tests do not emulate Android BLE GATT callbacks or establish physical-device compatibility.
+
 ## Upstream source and license
 
 This application adapts selected files from [Open Kindle Click Android](https://github.com/zuyan9/Open-Kindle-Click-Android), pinned to commit `f0c27cab9b3769e5a8f2aff011c282816da955ad`. It retains the upstream Apache License 2.0 and attribution; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The generic mouse, keyboard, and joystick demo screens were removed. The application identity, launcher, permissions, backup rules, logging, and volume-key mapping were adapted for this focused remote.

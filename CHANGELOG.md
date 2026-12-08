@@ -2,8 +2,11 @@
 
 ## Focused engineering follow-up
 
+- Revert the editable Bluetooth name UI, preference, validation, and documentation; restore the pre-feature advertising and Device Information Service Model Number behavior.
 - Validate GATT read offsets, supported characteristic/descriptor ownership, CCCD values, and HID single-byte writes; reject unsupported prepared writes and indications instead of acknowledging them.
-- Track notification subscriptions per Central and characteristic, remove them on disable/disconnect/stop, and drop queued input reports across the last subscriber disconnect/reconnect boundary.
+- Track notification subscriptions per Central and characteristic, remove them on disable/disconnect/stop, and deliver queued input reports only to Centrals subscribed when each report was queued and still subscribed at delivery.
+- Guard battery and delayed page-key tasks against teardown; serialize disconnect cancellation with GATT server close to avoid using a closed server.
+- Add callback-shared GATT request/status tests, report-queue recipient tests, and stop-gate tests. These JVM tests do not invoke Android Binder callbacks.
 - Serialize service-registration callbacks and invalidate pending screen-off volume events across pause/resume and teardown.
 - Remove verbose BLE protocol debug logs while retaining operational advertising and notification errors.
 - Add unit coverage for request rules, subscription state, page mapping, and stale volume event invalidation.
