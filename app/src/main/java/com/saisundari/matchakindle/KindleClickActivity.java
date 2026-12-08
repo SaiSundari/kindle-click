@@ -30,7 +30,6 @@ import android.view.WindowManager;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
-import android.widget.EditText;
 import android.widget.SeekBar;
 import android.widget.SeekBar.OnSeekBarChangeListener;
 import android.widget.TextView;
@@ -60,7 +59,6 @@ public class KindleClickActivity extends AbstractBleActivity {
     private static final String PREF_KINDLE_HANDLES = "kindleHandles";
     private static final String PREF_PHONE_BATTERY = "phoneBattery";
     private static final String PREF_BATTERY_LEVEL = "batteryLevel";
-    private static final String PREF_BLE_DEVICE_NAME = "bleDeviceName";
     private static final int MAX_KINDLE_HANDLE = 0xFF; // a Kindle keeps report handles in 8 bits
 
     private KindleClickPeripheral kindleClick;
@@ -90,20 +88,6 @@ public class KindleClickActivity extends AbstractBleActivity {
         });
         statusText = findViewById(id.statusText);
         batteryText = findViewById(id.batteryText);
-        final EditText bluetoothNameEditText = findViewById(id.bluetoothNameEditText);
-        bluetoothNameEditText.setText(preferences().getString(PREF_BLE_DEVICE_NAME, getString(string.app_name)));
-        findViewById(id.saveBluetoothNameButton).setOnClickListener(new OnClickListener() {
-            @Override public void onClick(final View view) {
-                final String name = BluetoothDeviceName.normalize(bluetoothNameEditText.getText().toString());
-                if (!BluetoothDeviceName.isValid(name)) {
-                    Toast.makeText(KindleClickActivity.this, string.invalid_bluetooth_name, Toast.LENGTH_LONG).show();
-                    return;
-                }
-                preferences().edit().putString(PREF_BLE_DEVICE_NAME, name).apply();
-                if (kindleClick != null) kindleClick.setDeviceName(name);
-                Toast.makeText(KindleClickActivity.this, string.bluetooth_name_saved, Toast.LENGTH_SHORT).show();
-            }
-        });
 
         findViewById(id.nextPageButton).setOnClickListener(new OnClickListener() {
             @Override
@@ -184,7 +168,7 @@ public class KindleClickActivity extends AbstractBleActivity {
     @Override
     void setupBlePeripheralProvider() {
         kindleClick = new KindleClickPeripheral(this);
-        kindleClick.setDeviceName(preferences().getString(PREF_BLE_DEVICE_NAME, getString(string.app_name)));
+        kindleClick.setDeviceName(getString(string.app_name));
         kindleClick.setConnectionStateCallback(new HidPeripheral.ConnectionStateCallback() {
             @Override
             public void onConnectionStateChanged(@NonNull final HidPeripheral.ConnectionState connectionState) {
