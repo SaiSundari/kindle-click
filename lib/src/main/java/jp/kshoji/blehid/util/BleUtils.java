@@ -1,13 +1,16 @@
 package jp.kshoji.blehid.util;
 
-import android.annotation.SuppressLint;
+/*
+ * Copyright 2026 SaiSundari. Modified from Open Kindle Click Android by K. Shoji and contributors.
+ * Licensed under the Apache License, Version 2.0; see the project LICENSE and NOTICE.
+ */
+
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import androidx.annotation.NonNull;
 
 /**
@@ -31,12 +34,7 @@ public class BleUtils {
 
             final BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
 
-            final BluetoothAdapter bluetoothAdapter;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-                bluetoothAdapter = bluetoothManager.getAdapter();
-            } else {
-                bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-            }
+            final BluetoothAdapter bluetoothAdapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
 
             if (bluetoothAdapter != null) {
                 return true;
@@ -53,13 +51,9 @@ public class BleUtils {
      * @param context the context
      * @return true if supported
      */
-    @SuppressLint("NewApi")
     public static boolean isBlePeripheralSupported(@NonNull final Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            return false;
-        }
-
-        final BluetoothAdapter bluetoothAdapter =  ((BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE)).getAdapter();
+        final BluetoothManager bluetoothManager = (BluetoothManager) context.getSystemService(Context.BLUETOOTH_SERVICE);
+        final BluetoothAdapter bluetoothAdapter = bluetoothManager == null ? null : bluetoothManager.getAdapter();
 
         if (bluetoothAdapter == null) {
             return false;
@@ -81,12 +75,7 @@ public class BleUtils {
             return false;
         }
 
-        final BluetoothAdapter bluetoothAdapter;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            bluetoothAdapter = bluetoothManager.getAdapter();
-        } else {
-            bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-        }
+        final BluetoothAdapter bluetoothAdapter = bluetoothManager.getAdapter();
 
         if (bluetoothAdapter == null) {
             return false;

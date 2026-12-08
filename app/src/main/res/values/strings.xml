@@ -1,17 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modified from Open Kindle Click Android at f0c27cab9b3769e5a8f2aff011c282816da955ad. See NOTICE and LICENSE. -->
 <resources>
-    <string name="app_name">Open Kindle Click</string>
-    <string name="hello">Hello World!</string>
-    <string name="requires_bl_enabled">This app requires bluetooth enabled.</string>
-    <string name="ble_perip_not_supported">Bluetooth LE Peripheral is not supported on this device. The app will exit.</string>
+    <string name="app_name">Sai\'s Matcha Kindle</string>
+    <string name="requires_bl_enabled">Bluetooth must be enabled to use the remote.</string>
+    <string name="ble_perip_not_supported">This device does not support Bluetooth LE peripheral mode. The app will close.</string>
     <string name="not_supported">Not supported</string>
     <string name="ok">OK</string>
-    <string name="ble_joystick">BLE Joystick</string>
-    <string name="ble_keyboard">BLE Keyboard</string>
-    <string name="ble_mouse">BLE Mouse</string>
-    <string name="ble_hid">BLE HID</string>
-    <string name="kindle_click">Kindle Click</string>
-    <string name="next_page">Page forward</string>
-    <string name="previous_page">Page back</string>
+    <string name="next_page">Next page</string>
+    <string name="previous_page">Previous page</string>
     <string name="brightness_down">Light −</string>
     <string name="brightness_up">Light +</string>
     <string name="sleep">Sleep (hold)</string>
@@ -19,10 +15,10 @@
     <string name="phone_battery">Report the phone\'s battery level</string>
     <string name="battery_level">Battery level shown on the Kindle: %1$d%%</string>
     <string name="status_starting">Starting the remote…</string>
-    <string name="status_waiting">Waiting for the Kindle: it connects when it is awake. If it doesn\'t within a few seconds, connect the remote from the Kindle\'s Bluetooth devices. To pair, on the Kindle open Settings › Wi-Fi and Bluetooth › Bluetooth devices.</string>
-    <string name="status_stale_link">The Kindle is still connected from before the remote restarted, and ignores it until it reconnects. On the Kindle, turn Bluetooth off and on, or disconnect and reconnect the remote.</string>
-    <string name="status_handles_moved">Kindle connected, but the remote\'s Bluetooth layout changed since the Kindle last set it up, so keys may do nothing. On the Kindle, disconnect and reconnect the remote, or put the Kindle to sleep and wake it.</string>
-    <string name="status_handles_too_high">This phone placed the remote where a Kindle can\'t use it. Turn the phone\'s Bluetooth off and on.</string>
-    <string name="status_bluetooth_off">Bluetooth is off. The remote starts again when it\'s back on.</string>
-    <string name="status_connected">Kindle connected. The volume keys turn pages too, even with the screen off.</string>
+    <string name="status_waiting">Waiting for your Kindle. If it does not connect, open Settings › Wi-Fi &amp; Bluetooth › Bluetooth devices on the Kindle and pair this remote.</string>
+    <string name="status_stale_link">The Kindle is still connected from before the remote restarted. Toggle Bluetooth on the Kindle, or disconnect and reconnect this remote.</string>
+    <string name="status_handles_moved">The Bluetooth layout changed. Disconnect and reconnect the remote on the Kindle, or put the Kindle to sleep and wake it.</string>
+    <string name="status_handles_too_high">This phone\'s Bluetooth layout is incompatible with the Kindle\'s 8-bit handle limit. Restart Bluetooth on the phone.</string>
+    <string name="status_bluetooth_off">Bluetooth is off. The remote will restart when Bluetooth is back on.</string>
+    <string name="status_connected">Kindle connected. Volume UP advances; volume DOWN goes back, including while the screen is off.</string>
 </resources>

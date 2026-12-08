@@ -1,4 +1,11 @@
+/* Modified from Open Kindle Click Android at f0c27cab9b3769e5a8f2aff011c282816da955ad. See LICENSE and NOTICE. */
 plugins {
     id 'com.android.application' version '9.4.1' apply false
     id 'com.android.library' version '9.4.1' apply false
+}
+
+subprojects {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
 }

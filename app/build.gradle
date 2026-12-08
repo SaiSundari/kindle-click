@@ -1,3 +1,4 @@
+/* Modified from Open Kindle Click Android at f0c27cab9b3769e5a8f2aff011c282816da955ad. See LICENSE and NOTICE. */
 plugins {
     id 'com.android.application'
 }
@@ -10,15 +11,15 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace 'jp.kshoji.blehid.sample'
+    namespace 'com.saisundari.matchakindle'
     compileSdk 35
 
     defaultConfig {
-        applicationId "io.github.zuyan9.openkindleclick"
+        applicationId "com.saisundari.matchakindle"
         minSdk 21
         targetSdk 35
-        versionCode 2
-        versionName "0.1.1"
+        versionCode 1
+        versionName "1.0.0"
     }
 
     signingConfigs {
@@ -52,4 +53,5 @@ dependencies {
     implementation project(':lib')
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.core:core:1.15.0'
+    testImplementation 'junit:junit:4.13.2'
 }

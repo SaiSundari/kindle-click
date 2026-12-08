@@ -1,6 +1,10 @@
 package jp.kshoji.blehid;
 
-import android.annotation.TargetApi;
+/*
+ * Copyright 2026 SaiSundari. Modified from Open Kindle Click Android by K. Shoji and contributors.
+ * Licensed under the Apache License, Version 2.0; see the project LICENSE and NOTICE.
+ */
+
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
@@ -28,7 +32,6 @@ import androidx.annotation.Nullable;
 import android.util.Log;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -49,7 +52,6 @@ import jp.kshoji.blehid.util.BleUuidUtils;
  *
  * @author K.Shoji
  */
-@TargetApi(VERSION_CODES.LOLLIPOP)
 public abstract class HidPeripheral {
     private static final String TAG = HidPeripheral.class.getSimpleName();
 
@@ -125,7 +127,7 @@ public abstract class HidPeripheral {
     protected static byte MSB(final int value) {
         return (byte) (value >> 8 & 0xff);
     }
-    
+
     /**
      * Device Information Service
      */
@@ -165,7 +167,7 @@ public abstract class HidPeripheral {
      * @return Report Map data
      */
     protected abstract byte[] getReportMap();
-    
+
     /**
      * Report ID sent in the Report Reference descriptors; must match the Report Map
      * @return the Report ID, or 0 if the Report Map has none
@@ -427,10 +429,10 @@ public abstract class HidPeripheral {
                 addNextGattService();
             }
         });
-        
+
         // send report each dataSendingRate, if data available
         dataSendTimer = new Timer();
-        dataSendTimer.scheduleAtFixedRate(new TimerTask() {
+        dataSendTimer.schedule(new TimerTask() {
             @Override
             public void run() {
                 final byte[] polled = inputReportQueue.poll();
@@ -488,7 +490,7 @@ public abstract class HidPeripheral {
         synchronized (bluetoothDevicesMap) {
             bluetoothDevicesMap.put(device.getAddress(), device);
         }
-        Log.d(TAG, "Registered device for notifications: " + device.getAddress());
+        Log.d(TAG, "Registered device for notifications.");
     }
 
     /**
@@ -515,18 +517,17 @@ public abstract class HidPeripheral {
                     final int status = gattServer.notifyCharacteristicChanged(
                             device, characteristic, false, report);
                     if (status != BluetoothStatusCodes.SUCCESS) {
-                        Log.w(TAG, "notifyCharacteristicChanged failed for "
-                                + device.getAddress() + ", status=" + status);
+                        Log.w(TAG, "notifyCharacteristicChanged failed, status=" + status);
                     }
                 } else {
                     final boolean sent = gattServer.notifyCharacteristicChanged(
                             device, characteristic, false);
                     if (!sent) {
-                        Log.w(TAG, "notifyCharacteristicChanged failed for " + device.getAddress());
+                        Log.w(TAG, "notifyCharacteristicChanged failed.");
                     }
                 }
             } catch (final Throwable e) {
-                Log.w(TAG, "notifyCharacteristicChanged error for " + device.getAddress(), e);
+                Log.w(TAG, "notifyCharacteristicChanged error.", e);
             }
         }
     }
@@ -919,7 +920,7 @@ public abstract class HidPeripheral {
         @Override
         public void onConnectionStateChange(final BluetoothDevice device, final int status, final int newState) {
             super.onConnectionStateChange(device, status, newState);
-            Log.d(TAG, "onConnectionStateChange " + device.getAddress() + " status: " + status + ", newState: " + newState);
+            Log.d(TAG, "onConnectionStateChange status: " + status + ", newState: " + newState);
 
             switch (newState) {
                 case BluetoothProfile.STATE_CONNECTED:
@@ -1079,7 +1080,7 @@ public abstract class HidPeripheral {
         @Override
         public void onCharacteristicWriteRequest(final BluetoothDevice device, final int requestId, final BluetoothGattCharacteristic characteristic, final boolean preparedWrite, final boolean responseNeeded, final int offset, final byte[] value) {
             super.onCharacteristicWriteRequest(device, requestId, characteristic, preparedWrite, responseNeeded, offset, value);
-            Log.d(TAG, "onCharacteristicWriteRequest characteristic: " + characteristic.getUuid() + ", value: " + Arrays.toString(value));
+            Log.d(TAG, "onCharacteristicWriteRequest characteristic: " + characteristic.getUuid());
 
             if (gattServer == null) {
                 return;
@@ -1092,9 +1093,9 @@ public abstract class HidPeripheral {
                 }
             } else if (BleUuidUtils.matches(CHARACTERISTIC_PROTOCOL_MODE, characteristic.getUuid())) {
                 characteristic.setValue(value);
-                Log.d(TAG, "Protocol Mode updated: " + Arrays.toString(value));
+                Log.d(TAG, "Protocol Mode updated.");
             } else if (BleUuidUtils.matches(CHARACTERISTIC_HID_CONTROL_POINT, characteristic.getUuid())) {
-                Log.d(TAG, "HID Control Point: " + Arrays.toString(value));
+                Log.d(TAG, "HID Control Point updated.");
             }
 
             if (responseNeeded) {
@@ -1105,7 +1106,7 @@ public abstract class HidPeripheral {
         @Override
         public void onDescriptorWriteRequest(final BluetoothDevice device, final int requestId, final BluetoothGattDescriptor descriptor, final boolean preparedWrite, final boolean responseNeeded, final int offset, final byte[] value) {
             super.onDescriptorWriteRequest(device, requestId, descriptor, preparedWrite, responseNeeded, offset, value);
-            Log.d(TAG, "onDescriptorWriteRequest descriptor: " + descriptor.getUuid() + ", value: " + Arrays.toString(value) + ", responseNeeded: " + responseNeeded + ", preparedWrite: " + preparedWrite);
+            Log.d(TAG, "onDescriptorWriteRequest descriptor: " + descriptor.getUuid() + ", responseNeeded: " + responseNeeded + ", preparedWrite: " + preparedWrite);
 
             descriptor.setValue(value);
 

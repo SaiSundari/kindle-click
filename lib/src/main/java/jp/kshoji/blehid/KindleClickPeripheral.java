@@ -1,5 +1,10 @@
 package jp.kshoji.blehid;
 
+/*
+ * Copyright 2026 SaiSundari. Modified from Open Kindle Click Android by K. Shoji and contributors.
+ * Licensed under the Apache License, Version 2.0; see the project LICENSE and NOTICE.
+ */
+
 import android.bluetooth.le.AdvertiseData;
 import android.content.Context;
 import android.os.Build;
@@ -120,14 +125,14 @@ public final class KindleClickPeripheral extends HidPeripheral {
      * Turn to the next page (Page Down)
      */
     public void pageNext() {
-        tapPageKey(KeyboardPeripheral.KEY_PAGE_DOWN);
+        tapPageKey(0x4e);
     }
 
     /**
      * Turn to the previous page (Page Up)
      */
     public void pagePrevious() {
-        tapPageKey(KeyboardPeripheral.KEY_PAGE_UP);
+        tapPageKey(0x4b);
     }
 
     /**

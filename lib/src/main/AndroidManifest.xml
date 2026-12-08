@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified from Open Kindle Click Android at f0c27cab9b3769e5a8f2aff011c282816da955ad. See LICENSE and NOTICE. -->
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />

@@ -1,19 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Modified from Open Kindle Click Android at f0c27cab9b3769e5a8f2aff011c282816da955ad. See LICENSE and NOTICE. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,34h48v8h-48z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,50h48v8h-48z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M30,66h32v8h-32z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M74,66h4v8h-4z" />
+    <path android:fillColor="#F5F1E6" android:pathData="M18,30c13,-6 25,-4 36,3v46c-11,-7 -23,-9 -36,-3z" />
+    <path android:fillColor="#E8E1D0" android:pathData="M90,30c-13,-6 -25,-4 -36,3v46c11,-7 23,-9 36,-3z" />
+    <path android:fillColor="#6A994E" android:pathData="M53,28c-1,-11 6,-18 20,-19 -1,13 -7,19 -20,19z" />
+    <path android:fillColor="#A7C957" android:pathData="M53,30c-12,-10 -23,-8 -28,1 11,8 20,8 28,-1z" />
+    <path android:strokeColor="#386641" android:strokeWidth="2" android:fillColor="#00000000" android:pathData="M54,35v40" />
 </vector>

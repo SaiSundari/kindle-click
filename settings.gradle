@@ -1,3 +1,4 @@
+// Modified from Open Kindle Click Android at f0c27cab9b3769e5a8f2aff011c282816da955ad. See LICENSE and NOTICE.
 pluginManagement {
     repositories {
         google()
@@ -17,5 +18,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BLE-HID-Peripheral-for-Android"
+rootProject.name = "SaisMatchaKindle"
 include ':app', ':lib'
