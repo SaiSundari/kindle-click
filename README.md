@@ -16,7 +16,7 @@ An independent Android BLE HID remote for Kindle e-readers that support the Kind
 
 1. Install and open Sai's Matcha Kindle on an Android phone that supports BLE peripheral mode.
 2. Grant the requested Bluetooth permissions and enable Bluetooth.
-3. Choose **Set up fresh Kindle pairing** and follow the instructions to forget any old pairing on both devices. Then confirm pairing on the Kindle and phone. Android may retain OS-level bonds separately; the app cannot erase them.
+3. Choose **Pair Kindle** and follow the instructions to forget any old pairing on both devices. Then confirm pairing on the Kindle and phone. Setup times out after two minutes. Android may retain OS-level bonds separately; the app cannot erase them.
 4. On the Kindle, select the remote listed using the phone's Bluetooth name. The app cannot set a separate BLE advertising name without changing the phone's global Bluetooth name.
 5. Tap **Next page** or **Previous page**. Volume UP advances and volume DOWN goes back. Hold **Sleep** to put an awake Kindle to sleep.
 

@@ -2,7 +2,7 @@
 
 ## Focused engineering follow-up
 
-- Add an explicit fresh-pairing setup: do not advertise on first launch until requested, enroll only after a new bond transition plus HID input subscription, and allow later reconnections only to the enrolled Central.
+- Add an explicit fresh-pairing setup: do not advertise on first launch until requested, enroll only after a new bond transition plus HID input subscription, allow later reconnections only to the enrolled Central, and report cancellation, disconnect, and timeout.
 - Move app settings to a new dedicated private preference file with no migration from the old address/handle keys; document that system Bluetooth bonds must be forgotten manually.
 - Name generated APK outputs with the app label and variant.
 - Revert the editable Bluetooth name UI, preference, validation, and documentation; restore the pre-feature advertising and Device Information Service Model Number behavior.

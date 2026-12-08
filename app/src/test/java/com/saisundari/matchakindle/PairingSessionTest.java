@@ -72,6 +72,19 @@ public final class PairingSessionTest {
         assertTrue(session.allowConnection(B, PairingSession.BOND_NONE));
     }
 
+    @Test public void timeoutAndDisconnectResetTheUnenrolledAttempt() {
+        final PairingSession session = new PairingSession(null);
+        session.beginFreshPairing();
+        assertTrue(session.allowConnection(A, PairingSession.BOND_NONE));
+        session.resetAttempt();
+        assertFalse(session.hasEnrolledDevice());
+        assertTrue(session.isPairingArmed());
+        assertTrue(session.allowConnection(B, PairingSession.BOND_NONE));
+        session.cancelFreshPairing();
+        assertFalse(session.isPairingArmed());
+        assertFalse(session.allowConnection(B, PairingSession.BOND_NONE));
+    }
+
     @Test public void missingValidAndMalformedGattHandleSnapshotsAreHandledSafely() {
         assertFalse(PairingSession.handlesChanged(null, new int[]{12, 18}));
         assertFalse(PairingSession.handlesChanged("[12, 18]", new int[]{12, 18}));

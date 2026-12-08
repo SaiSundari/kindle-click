@@ -9,6 +9,7 @@ import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +19,8 @@ import android.media.AudioManager;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.KeyEvent;
@@ -59,6 +62,7 @@ public class KindleClickActivity extends AbstractBleActivity {
     // discovered the remote. Until its Bluetooth restarts (every sleep), a Kindle reuses those handles on
     // reconnection, even if the remote's have moved.
     private static final int MAX_KINDLE_HANDLE = 0xFF; // a Kindle keeps report handles in 8 bits
+    private static final long PAIRING_TIMEOUT_MS = 120_000L;
 
     private KindleClickPeripheral kindleClick;
     private ScreenOffVolumeKeys screenOffVolumeKeys;
@@ -69,6 +73,17 @@ public class KindleClickActivity extends AbstractBleActivity {
     private Button pairingButton;
     private PairingSession pairingSession;
     private String pairingStatusOverride;
+    private final Handler pairingHandler = new Handler(Looper.getMainLooper());
+    private final Runnable pairingTimeout = new Runnable() {
+        @Override public void run() {
+            final PairingSession session = pairingSession();
+            if (!session.isPairingArmed()) return;
+            session.cancelFreshPairing();
+            stopRemote();
+            pairingStatusOverride = getString(string.pairing_timed_out);
+            updateStatus();
+        }
+    };
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -197,6 +212,8 @@ public class KindleClickActivity extends AbstractBleActivity {
                 if (!allow) {
                     pairingStatusOverride = getString(string.pairing_existing_bond);
                     runOnUiThread(statusUpdater);
+                } else {
+                    pairingStatusOverride = null;
                 }
                 return allow;
             }
@@ -205,6 +222,11 @@ public class KindleClickActivity extends AbstractBleActivity {
         kindleClick.setConnectionStateCallback(new HidPeripheral.ConnectionStateCallback() {
             @Override
             public void onConnectionStateChanged(@NonNull final HidPeripheral.ConnectionState connectionState) {
+                if (connectionState.newState == BluetoothProfile.STATE_DISCONNECTED
+                        && session.isPairingCandidate(connectionState.device.getAddress())) {
+                    session.resetAttempt();
+                    pairingStatusOverride = getString(string.pairing_connection_lost);
+                }
                 runOnUiThread(statusUpdater);
             }
         });
@@ -264,6 +286,7 @@ public class KindleClickActivity extends AbstractBleActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (statusText != null) statusText.removeCallbacks(statusUpdater);
+        pairingHandler.removeCallbacks(pairingTimeout);
         unregisterReceiver(systemReceiver);
         screenOffVolumeKeys.release();
         stopRemote();
@@ -297,6 +320,7 @@ public class KindleClickActivity extends AbstractBleActivity {
                 .putString(PairingSession.KEY_APPROVED_ADDRESS, address)
                 .putString(PairingSession.KEY_GATT_HANDLES, Arrays.toString(handles))
                 .apply();
+        pairingHandler.removeCallbacks(pairingTimeout);
         pairingStatusOverride = null;
     }
 
@@ -330,6 +354,8 @@ public class KindleClickActivity extends AbstractBleActivity {
                 .apply();
         pairingStatusOverride = null;
         setupBlePeripheralProvider();
+        pairingHandler.removeCallbacks(pairingTimeout);
+        pairingHandler.postDelayed(pairingTimeout, PAIRING_TIMEOUT_MS);
         updateStatus();
     }
 
@@ -427,12 +453,12 @@ public class KindleClickActivity extends AbstractBleActivity {
                 if (device != null) {
                     final int bondState = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1);
                     final boolean candidateCanceled = bondState == BluetoothDevice.BOND_NONE
-                            && pairingSession().isPairingCandidate(device.getAddress());
+                            && pairingSession().hasObservedBonding(device.getAddress());
                     if (pairingSession().onBondStateChanged(device.getAddress(), bondState)) {
                         final int[] handles = kindleClick == null ? null : kindleClick.getGattHandles();
                         if (handles != null) saveEnrolledDevice(device.getAddress(), handles);
                     }
-                    if (candidateCanceled) pairingStatusOverride = getString(string.pairing_existing_bond);
+                    if (candidateCanceled) pairingStatusOverride = getString(string.pairing_cancelled);
                     runOnUiThread(statusUpdater);
                 }
                 return;

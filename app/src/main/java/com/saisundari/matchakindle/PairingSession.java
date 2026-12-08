@@ -46,7 +46,22 @@ final class PairingSession {
     }
     synchronized boolean isPairingArmed() { return pairingArmed; }
     synchronized boolean isPairingCandidate(final String address) {
-        return pairingArmed && candidateAddress != null && candidateAddress.equals(address);
+        return pairingArmed && sameAddress(candidateAddress, address);
+    }
+    synchronized boolean hasObservedBonding(final String address) {
+        return pairingArmed && sawBonding && sameAddress(candidateAddress, address);
+    }
+
+    synchronized void resetAttempt() {
+        candidateAddress = null;
+        sawBonding = false;
+        bondComplete = false;
+        subscribed = false;
+    }
+
+    synchronized void cancelFreshPairing() {
+        resetAttempt();
+        pairingArmed = false;
     }
 
     static boolean handlesChanged(final String saved, final int[] current) {
@@ -85,10 +100,7 @@ final class PairingSession {
         if (!sameAddress(address, candidateAddress)) return false;
         if (bondState == BOND_BONDING) sawBonding = true;
         if (bondState == BOND_NONE) {
-            candidateAddress = null;
-            sawBonding = false;
-            bondComplete = false;
-            subscribed = false;
+            resetAttempt();
             return false;
         }
         if (bondState == BOND_BONDED && sawBonding) bondComplete = true;
