@@ -292,8 +292,14 @@ public abstract class HidPeripheral {
         void onConnectionStateChanged(@NonNull ConnectionState connectionState);
     }
 
+    /** Optional application policy that can reject a Central before it is registered or served. */
+    public interface ConnectionPolicy {
+        boolean allowConnection(@NonNull BluetoothDevice device);
+    }
+
     @Nullable
     private ConnectionStateCallback connectionStateCallback;
+    private volatile ConnectionPolicy connectionPolicy;
 
     /**
      * Sets a callback invoked when a Central connects or disconnects.
@@ -302,6 +308,10 @@ public abstract class HidPeripheral {
      */
     public void setConnectionStateCallback(@Nullable final ConnectionStateCallback connectionStateCallback) {
         this.connectionStateCallback = connectionStateCallback;
+    }
+
+    public void setConnectionPolicy(@Nullable final ConnectionPolicy connectionPolicy) {
+        this.connectionPolicy = connectionPolicy;
     }
 
     private void notifyConnectionState(@NonNull final BluetoothDevice device, final int status, final int newState) {
@@ -943,6 +953,23 @@ public abstract class HidPeripheral {
         public void onConnectionStateChange(final BluetoothDevice device, final int status, final int newState) {
             super.onConnectionStateChange(device, status, newState);
             if (taskGate.isStopped()) return;
+            if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
+                final ConnectionPolicy policy = connectionPolicy;
+                if (policy != null && !policy.allowConnection(device)) {
+                    handler.post(new Runnable() {
+                        @Override public void run() {
+                            final BluetoothGattServer server = gattServer;
+                            if (!taskGate.isRunning() || server == null) return;
+                            try {
+                                server.cancelConnection(device);
+                            } catch (final IllegalStateException ignored) {
+                                // The adapter may already be turning off.
+                            }
+                        }
+                    });
+                    return;
+                }
+            }
             final String address = device.getAddress();
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 synchronized (bluetoothDevicesMap) { activeConnections.put(address, device); }

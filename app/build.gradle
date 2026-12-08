@@ -28,6 +28,14 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("Sai's Matcha Kindle-${variant.name}.apk")
+        }
+    }
+}
+
 dependencies {
     implementation project(':lib')
     implementation 'androidx.appcompat:appcompat:1.7.0'

@@ -16,8 +16,9 @@ An independent Android BLE HID remote for Kindle e-readers that support the Kind
 
 1. Install and open Sai's Matcha Kindle on an Android phone that supports BLE peripheral mode.
 2. Grant the requested Bluetooth permissions and enable Bluetooth.
-3. On the Kindle, open **Settings › Wi-Fi & Bluetooth › Bluetooth devices**, select **Sai's Matcha Kindle**, and confirm the pairing code on both devices.
-4. Tap **Next page** or **Previous page**. Volume UP advances and volume DOWN goes back. Hold **Sleep** to put an awake Kindle to sleep.
+3. Choose **Pair Kindle** and follow the instructions to forget any old pairing on both devices. Then confirm pairing on the Kindle and phone. Setup times out after two minutes. Android may retain OS-level bonds separately; the app cannot erase them.
+4. On the Kindle, select the remote listed using the phone's Bluetooth name. The app cannot set a separate BLE advertising name without changing the phone's global Bluetooth name.
+5. Tap **Next page** or **Previous page**. Volume UP advances and volume DOWN goes back. Hold **Sleep** to put an awake Kindle to sleep.
 
 The phone's BLE peripheral capability is required. The app supports Android API 21 and later, subject to device BLE peripheral support and platform-specific background volume-key behavior. Screen-off operation requires the remote screen to be open when the phone sleeps. Some phones reclaim volume keys after calls or other media sessions; see the status text and reconnect the Kindle if it reports a stale link.
 
@@ -29,9 +30,11 @@ Requirements: JDK 17, Android SDK Platform 35, and the Android SDK build tools i
 ./gradlew --no-daemon assembleDebug testDebugUnitTest lint
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. No release signing key is read from the project or included.
+The debug APK is written to `app/build/outputs/apk/debug/Sai's Matcha Kindle-debug.apk`. No release signing key is read from the project or included.
 
 See [TESTING.md](TESTING.md) for the latest observed test/build/lint results and the Android phone and Kindle checks that remain. Automated JVM tests do not emulate Android BLE GATT callbacks or establish physical-device compatibility.
+
+The first pairing requires an explicit setup action. See [PAIRING_INVESTIGATION.md](PAIRING_INVESTIGATION.md) for the old-bond limitation, setup steps, app identity, and Bluetooth advertised-name behavior.
 
 ## Upstream source and license
 

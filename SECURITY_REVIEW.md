@@ -4,6 +4,8 @@
 
 Reviewed the pinned upstream source before adaptation and the resulting focused application, including manifests, runtime permission flow, BLE GATT lifecycle and callbacks, preferences, logs, WakeLock and MediaSession lifecycle, dependencies, network access, and repository contents. This is a source-level review; it is not a penetration test or hardware certification.
 
+The fresh-pairing state and upstream identity comparison are documented in [PAIRING_INVESTIGATION.md](PAIRING_INVESTIGATION.md). Android OS-level bonds are separate from app-private preferences and cannot be deleted through a supported app API here.
+
 ## Findings addressed
 
 | Severity | Finding | Remediation / status |
@@ -20,6 +22,7 @@ Reviewed the pinned upstream source before adaptation and the resulting focused 
 
 - Bluetooth permissions are limited to BLE peripheral operation. The only exported component is the launcher activity. A dynamic receiver listens for system broadcasts used for battery, Bluetooth, screen, and user-present state; it is unregistered in `onDestroy`.
 - Pairing address and handle preferences remain private app data. Backup is disabled and extraction rules exclude data. These values are not credentials, but they can identify a paired device.
+- Fresh enrollment is gated on an explicit user action, a newly observed bond transition, and HID input subscription. Only the enrolled Central is allowed on later starts; old Activity preference keys are not migrated. The app cannot erase an OS-managed bond, so users are directed to forget the peer in Android and Kindle settings.
 - `HidPeripheral` owns the GATT server and advertising lifecycle; the Activity stops the peripheral on teardown and Bluetooth-off. Prepared writes and indications are deliberately unsupported; notification mode, supported CCCDs, offsets, and single-byte HID mode/control writes are validated. Diagnostic logs retain operational notification and advertising failures; removed debug protocol traces contained GATT UUIDs, adapter capabilities, state codes, and device name, but no addresses, pairing material, HID report bytes, or characteristic values.
 - Callback write validation is shared with `GattRequestProcessor`, whose JVM tests verify input decisions and Android ATT status mapping. Descriptor ownership is checked by identity against the characteristic's descriptor; subscriptions remain keyed by Central address and characteristic UUID. The report queue captures recipients at enqueue time so a later subscriber does not receive an earlier queued report. The callback adapter itself and Binder/thread races are not exercised by these JVM tests.
 - Disconnect callback work no longer calls `BluetoothGattServer.cancelConnection` directly from the Binder callback thread. It posts the server call to the main Handler and checks the terminal task gate and server reference there, serializing it with teardown/close. Queued notification and callback work checks the same stop gate. This was a concrete close/use race found in source review; Android runtime race behavior remains unverified.

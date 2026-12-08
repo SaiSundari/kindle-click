@@ -2,6 +2,9 @@
 
 ## Focused engineering follow-up
 
+- Add an explicit fresh-pairing setup: do not advertise on first launch until requested, enroll only after a new bond transition plus HID input subscription, allow later reconnections only to the enrolled Central, and report cancellation, disconnect, and timeout.
+- Move app settings to a new dedicated private preference file with no migration from the old address/handle keys; document that system Bluetooth bonds must be forgotten manually.
+- Name generated APK outputs with the app label and variant.
 - Revert the editable Bluetooth name UI, preference, validation, and documentation; restore the pre-feature advertising and Device Information Service Model Number behavior.
 - Validate GATT read offsets, supported characteristic/descriptor ownership, CCCD values, and HID single-byte writes; reject unsupported prepared writes and indications instead of acknowledging them.
 - Track notification subscriptions per Central and characteristic, remove them on disable/disconnect/stop, and deliver queued input reports only to Centrals subscribed when each report was queued and still subscribed at delivery.
