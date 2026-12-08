@@ -34,6 +34,7 @@ Reviewed the pinned upstream source before adaptation and the resulting focused 
 ## Remaining risks
 
 - Android OEMs vary in whether screen-off media-session volume events reach the app, especially around calls, alarms, and other media sessions. This needs physical-phone testing.
+- Immediate call-mode changes are observed with `AudioManager.OnModeChangedListener` on API 31+. On API 21–30, the session checks mode when the next volume event arrives, then deactivates or routes that event to the call stream; the transition behavior, especially while ringing, needs device verification.
 - GATT request validation and subscription tracking have unit coverage through framework-independent helpers. Android's Binder callback ordering, ATT status delivery, and behavior with more than one real Central still require instrumentation or device testing.
 - BLE HID pairing, Kindle reconnection, battery report, brightness, sleep, and handle behavior require a supported Kindle and BLE-peripheral phone to verify end to end.
 - The BLE stack relies on Android framework behavior and OS-managed pairing. This review does not assess Android platform vulnerabilities or the security of a paired Kindle.

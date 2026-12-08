@@ -26,4 +26,4 @@ The merged debug manifest and APK metadata were inspected. The package is `com.s
 
 ## Not verified on physical hardware
 
-No Android phone/emulator or Kindle was available in this session. BLE pairing and reconnection, multiple-Central callback ordering, CCCD responses on Android stacks, Android-version/OEM screen-off volume routing, live page turns, battery display, front-light adjustments, sleep, and behavior after Bluetooth reconnect still require testing on a compatible phone and Kindle. A successful build does not establish hardware compatibility.
+No Android phone/emulator or Kindle was available in this session. BLE pairing and reconnection, multiple-Central callback ordering, CCCD responses on Android stacks, Android-version/OEM screen-off volume routing, call/ringing transitions (especially API 21–30), live page turns, battery display, front-light adjustments, sleep, and behavior after Bluetooth reconnect still require testing on a compatible phone and Kindle. A successful build does not establish hardware compatibility.
