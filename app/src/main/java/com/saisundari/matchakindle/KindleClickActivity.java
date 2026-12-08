@@ -230,6 +230,7 @@ public class KindleClickActivity extends AbstractBleActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (statusText != null) statusText.removeCallbacks(statusUpdater);
         unregisterReceiver(systemReceiver);
         screenOffVolumeKeys.release();
         stopRemote();

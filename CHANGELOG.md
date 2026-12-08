@@ -1,5 +1,14 @@
 # Changelog
 
+## Focused engineering follow-up
+
+- Validate GATT read offsets, supported characteristic/descriptor ownership, CCCD values, and HID single-byte writes; reject unsupported prepared writes and indications instead of acknowledging them.
+- Track notification subscriptions per Central and characteristic, remove them on disable/disconnect/stop, and drop queued input reports across the last subscriber disconnect/reconnect boundary.
+- Serialize service-registration callbacks and invalidate pending screen-off volume events across pause/resume and teardown.
+- Remove verbose BLE protocol debug logs while retaining operational advertising and notification errors.
+- Add unit coverage for request rules, subscription state, page mapping, and stale volume event invalidation.
+- Keep the exported dynamic receiver because Android documents that non-exported receivers can miss broadcasts from privileged apps; the receiver listens only to protected system actions.
+
 ## Sai's Matcha Kindle (initial independent adaptation)
 
 Based on Open Kindle Click Android commit `f0c27cab9b3769e5a8f2aff011c282816da955ad`.

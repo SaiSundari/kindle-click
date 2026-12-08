@@ -11,6 +11,8 @@ Reviewed the pinned upstream source before adaptation and the resulting focused 
 | Medium | Android backup was enabled while preferences stored a Kindle Bluetooth address and GATT handles. | Disabled backup and supplied both legacy full-backup and Android 12+ extraction rules excluding app data. |
 | Low | Bluetooth scan permission was declared/requested although the focused remote advertises as a peripheral and has no scan call path. | Removed `BLUETOOTH_SCAN` from app and library manifests and runtime request. Retained legacy Bluetooth permissions through API 30 and runtime CONNECT/ADVERTISE permissions on API 31+. |
 | Low | BLE and keyboard paths logged Bluetooth addresses or report/write payload bytes. | Removed address and payload logging. Operational logs retain state/status codes only. |
+| Medium | GATT read/write callbacks could return success for malformed offsets, writes, and unsupported descriptors; CCCD disable did not clear per-Central notification state. | Added offset and payload validation, rejected prepared writes, restricted CCCD to notification enable/disable on the two notify characteristics, returned errors for unsupported descriptors/requests, and tracked subscriptions per device and characteristic. Disconnect and stop clear subscriptions. |
+| Low | Queued page reports could cross a disconnect/re-subscribe boundary, and handler work could outlive peripheral shutdown. | Added subscription-generation checks, clear queued input on loss of the last subscriber, serialized service-added work on the main handler, and made stop terminal for the peripheral instance while releasing callbacks, links, and subscriptions. |
 | Low | The upstream sample exposed generic HID demo screens not needed by this application. | Removed those activities and library peripheral implementations. Kindle Click is the only user-facing feature. |
 | Low | AppCompat transitively added AndroidX ProfileInstaller's exported receiver to the merged manifest. | Excluded ProfileInstaller, an optional startup optimization. Only the launcher activity is exported; the remaining AndroidX Startup provider is not exported. |
 
@@ -18,14 +20,21 @@ Reviewed the pinned upstream source before adaptation and the resulting focused 
 
 - Bluetooth permissions are limited to BLE peripheral operation. The only exported component is the launcher activity. A dynamic receiver listens for system broadcasts used for battery, Bluetooth, screen, and user-present state; it is unregistered in `onDestroy`.
 - Pairing address and handle preferences remain private app data. Backup is disabled and extraction rules exclude data. These values are not credentials, but they can identify a paired device.
-- `HidPeripheral` owns the GATT server and advertising lifecycle; the Activity stops the peripheral on teardown and Bluetooth-off. No protocol fields or device addresses are written to logs after adaptation. Physical lifecycle behavior still needs device testing.
+- `HidPeripheral` owns the GATT server and advertising lifecycle; the Activity stops the peripheral on teardown and Bluetooth-off. Prepared writes and indications are deliberately unsupported; notification mode, supported CCCDs, offsets, and single-byte HID mode/control writes are validated. Diagnostic logs retain operational notification and advertising failures; removed debug protocol traces contained GATT UUIDs, adapter capabilities, state codes, and device name, but no addresses, pairing material, HID report bytes, or characteristic values.
+- The Activity receiver remains exported because Bluetooth adapter state can be sent by the privileged Bluetooth app, which a non-exported receiver may miss. Its four actions (`ACTION_BATTERY_CHANGED`, screen on/off, user present, Bluetooth state changed) are protected system broadcasts. It is dynamically registered and unregistered with the Activity.
 - Screen-off key handling uses a partial WakeLock acquired with a five-second timeout and releases any held lock during teardown. The MediaSession and call-mode watcher are released in `ScreenOffVolumeKeys.release()`.
 - Direct dependencies and build tools use fixed versions. Gradle dependency locking is enabled; generated lockfiles are committed when dependency resolution is available.
 - No secrets, credentials, network permission, analytics, or telemetry are intentionally included. The build does not read local release signing credentials. Local SDK configuration, Gradle outputs, and APKs are ignored.
 
+## Investigated and not treated as vulnerabilities
+
+- The earlier GATT debug traces showed service/characteristic UUIDs, status codes, and adapter state, not Bluetooth addresses, pairing values, report bytes, or user data. They were removed to reduce routine release logging; operational failures remain logged.
+- The dynamic receiver is exported, but it accepts only protected platform actions. AOSP marks Bluetooth adapter state as a protected broadcast; AndroidX guidance warns that a non-exported receiver may miss broadcasts from privileged Bluetooth apps. No arbitrary custom action or app data is accepted.
+
 ## Remaining risks
 
 - Android OEMs vary in whether screen-off media-session volume events reach the app, especially around calls, alarms, and other media sessions. This needs physical-phone testing.
+- GATT request validation and subscription tracking have unit coverage through framework-independent helpers. Android's Binder callback ordering, ATT status delivery, and behavior with more than one real Central still require instrumentation or device testing.
 - BLE HID pairing, Kindle reconnection, battery report, brightness, sleep, and handle behavior require a supported Kindle and BLE-peripheral phone to verify end to end.
 - The BLE stack relies on Android framework behavior and OS-managed pairing. This review does not assess Android platform vulnerabilities or the security of a paired Kindle.
 

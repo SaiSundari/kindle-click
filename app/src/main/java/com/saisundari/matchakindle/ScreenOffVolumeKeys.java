@@ -54,8 +54,10 @@ final class ScreenOffVolumeKeys {
     private final PowerManager.WakeLock wakeLock;
     private final Listener listener;
     private final CallWatcher callWatcher;
+    private final VolumeEventGate eventGate = new VolumeEventGate();
     private boolean enabled;
     private boolean active;
+    private boolean released;
     private boolean keyDown;
     private long lastStepTime;
 
@@ -74,10 +76,11 @@ final class ScreenOffVolumeKeys {
             @Override
             public void onAdjustVolume(final int direction) {
                 // To the main thread: Android 5.0 calls this on a binder thread
+                final long token = eventGate.token();
                 handler.post(new Runnable() {
                     @Override
                     public void run() {
-                        onVolumeStep(direction);
+                        if (eventGate.accepts(token)) onVolumeStep(direction);
                     }
                 });
             }
@@ -101,6 +104,7 @@ final class ScreenOffVolumeKeys {
      * Take the volume keys (while the phone is asleep), or give them back. During a call they are the call's.
      */
     void setEnabled(final boolean enabled) {
+        if (released) return;
         this.enabled = enabled;
         update();
     }
@@ -111,6 +115,7 @@ final class ScreenOffVolumeKeys {
             return;
         }
         this.active = active;
+        eventGate.setEnabled(active);
         keyDown = false;
         if (active) {
             // Starting to play puts the session ahead of any other that is playing
@@ -123,10 +128,14 @@ final class ScreenOffVolumeKeys {
     }
 
     void release() {
-        setEnabled(false);
+        if (released) return;
+        released = true;
+        enabled = false;
+        update();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             callWatcher.release();
         }
+        handler.removeCallbacksAndMessages(null);
         session.release();
         if (wakeLock.isHeld()) {
             wakeLock.release();
@@ -143,7 +152,7 @@ final class ScreenOffVolumeKeys {
      * @param direction +1 for a volume up press, -1 for down, 0 when it is released (reported from Android 7.0)
      */
     private void onVolumeStep(final int direction) {
-        if (!active) {
+        if (released || !active) {
             return;
         }
         if (direction == 0) {

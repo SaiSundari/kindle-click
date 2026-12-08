@@ -83,6 +83,7 @@ public final class KindleClickPeripheral extends HidPeripheral {
     private int consumer;
     private int lastPageKey;
     private long lastPageKeyTime;
+    private Runnable pendingPageResend;
 
     /**
      * Constructor<br />
@@ -169,16 +170,26 @@ public final class KindleClickPeripheral extends HidPeripheral {
         if (lastPageKey != 0 && SystemClock.elapsedRealtime() - lastPageKeyTime < PAGE_KEY_RESEND_MS) {
             final int code = lastPageKey;
             final long due = SystemClock.elapsedRealtime() + PAGE_KEY_RESEND_DELAY_MS;
-            handler.postDelayed(new Runnable() {
+            if (pendingPageResend != null) handler.removeCallbacks(pendingPageResend);
+            pendingPageResend = new Runnable() {
                 @Override
                 public void run() {
+                    pendingPageResend = null;
                     // Not if the phone slept meanwhile (the delay stops counting): the key would come long after
                     if (SystemClock.elapsedRealtime() - due < PAGE_KEY_RESEND_DELAY_MS) {
                         tapKey(code);
                     }
                 }
-            }, PAGE_KEY_RESEND_DELAY_MS);
+            };
+            handler.postDelayed(pendingPageResend, PAGE_KEY_RESEND_DELAY_MS);
         }
+        lastPageKey = 0;
+    }
+
+    @Override
+    protected void onPeripheralStopped() {
+        if (pendingPageResend != null) handler.removeCallbacks(pendingPageResend);
+        pendingPageResend = null;
         lastPageKey = 0;
     }
 
