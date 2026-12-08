@@ -14,7 +14,7 @@ Result: **BUILD SUCCESSFUL**. The debug APK was generated at `app/build/outputs/
 
 Dependency resolution was inspected with `:app:dependencies --configuration debugRuntimeClasspath`. Gradle dependency locking is enabled and app/library lockfiles are committed. SHA-256 artifact verification metadata is in `gradle/verification-metadata.xml`; the wrapper distribution SHA-256 is also pinned in `gradle/wrapper/gradle-wrapper.properties`. On 2026-12-08, all 47 locked runtime artifacts were queried against OSV; no matching advisories were returned. This check is advisory-database matching, not a full code audit or guarantee that no vulnerability exists.
 
-The merged debug manifest and APK metadata were inspected. The package is `com.saisundari.matchakindle`, min SDK 21, target SDK 35. App permissions are legacy Bluetooth / Bluetooth Admin through API 30, Bluetooth Connect, Bluetooth Advertise, and Wake Lock. The manifest has backup disabled and the private-data backup/extraction rules. AndroidX contributes an exported ProfileInstaller receiver protected by `android.permission.DUMP` (signature/system permission); the AndroidX Startup provider is not exported.
+The merged debug manifest and APK metadata were inspected. The package is `com.saisundari.matchakindle`, min SDK 21, target SDK 35. App permissions are legacy Bluetooth / Bluetooth Admin through API 30, Bluetooth Connect, Bluetooth Advertise, and Wake Lock. The manifest has backup disabled and private-data backup/extraction rules. ProfileInstaller is excluded; the launcher is the only exported component, and the AndroidX Startup provider is not exported. The project build does not read local release signing credentials.
 
 ## Source and behavior checks
 

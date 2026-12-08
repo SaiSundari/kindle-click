@@ -1,6 +1,6 @@
 # Sai's Matcha Kindle
 
-An independent Android BLE HID remote for Kindle e-readers that support the Kindle Click accessory. It sends page-turn, front-light, sleep, and battery reports directly over Bluetooth Low Energy.
+An independent Android BLE HID remote for Kindle e-readers that support the Kindle Click accessory. **Kindle Click remote control is the app's only feature**: it sends page-turn, front-light, sleep, and battery reports directly over Bluetooth Low Energy. It does not include general-purpose mouse, keyboard, or joystick modes.
 
 ## Features
 
@@ -10,6 +10,7 @@ An independent Android BLE HID remote for Kindle e-readers that support the Kind
 - Front-light up/down buttons; hold **Sleep** to send the Kindle power key.
 - Report phone battery or choose a fixed battery level.
 - Restarts the BLE peripheral after Bluetooth is toggled and retains Kindle connection state needed to diagnose reconnection.
+- Uses no Internet permission, analytics, or telemetry. Only the launcher activity is exported; optional profile-installation components are excluded.
 
 ## Pairing and controls
 
@@ -28,7 +29,7 @@ Requirements: JDK 17, Android SDK Platform 35, and the Android SDK build tools i
 ./gradlew --no-daemon assembleDebug testDebugUnitTest lint
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. No release signing key is needed or included.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. No release signing key is read from the project or included.
 
 ## Upstream source and license
 
