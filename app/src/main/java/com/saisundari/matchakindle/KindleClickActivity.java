@@ -9,7 +9,6 @@ import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
-import android.bluetooth.BluetoothManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -20,6 +19,7 @@ import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -28,6 +28,7 @@ import android.view.View.OnLongClickListener;
 import android.view.View.OnTouchListener;
 import android.view.WindowManager;
 import android.widget.CheckBox;
+import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
 import android.widget.SeekBar;
@@ -37,6 +38,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.IntentCompat;
+import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.Lifecycle;
 
 import java.util.Arrays;
@@ -55,10 +58,6 @@ public class KindleClickActivity extends AbstractBleActivity {
     // The Kindle, and the remote's GATT handles, when the Kindle last subscribed to input reports, i.e. last
     // discovered the remote. Until its Bluetooth restarts (every sleep), a Kindle reuses those handles on
     // reconnection, even if the remote's have moved.
-    private static final String PREF_KINDLE_ADDRESS = "kindleAddress";
-    private static final String PREF_KINDLE_HANDLES = "kindleHandles";
-    private static final String PREF_PHONE_BATTERY = "phoneBattery";
-    private static final String PREF_BATTERY_LEVEL = "batteryLevel";
     private static final int MAX_KINDLE_HANDLE = 0xFF; // a Kindle keeps report handles in 8 bits
 
     private KindleClickPeripheral kindleClick;
@@ -67,6 +66,9 @@ public class KindleClickActivity extends AbstractBleActivity {
     private int phoneBatteryLevel = -1;
     private TextView statusText;
     private TextView batteryText;
+    private Button pairingButton;
+    private PairingSession pairingSession;
+    private String pairingStatusOverride;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -125,11 +127,11 @@ public class KindleClickActivity extends AbstractBleActivity {
         });
 
         final SeekBar batterySeekBar = findViewById(id.batterySeekBar);
-        batterySeekBar.setProgress(preferences().getInt(PREF_BATTERY_LEVEL, 100));
+        batterySeekBar.setProgress(preferences().getInt(PairingSession.KEY_BATTERY_LEVEL, 100));
         batterySeekBar.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(final SeekBar seekBar, final int progress, final boolean fromUser) {
-                preferences().edit().putInt(PREF_BATTERY_LEVEL, progress).apply();
+                preferences().edit().putInt(PairingSession.KEY_BATTERY_LEVEL, progress).apply();
                 updateBatteryLevel();
             }
 
@@ -142,12 +144,12 @@ public class KindleClickActivity extends AbstractBleActivity {
             }
         });
         final CheckBox phoneBatteryCheckBox = findViewById(id.phoneBatteryCheckBox);
-        phoneBatteryCheckBox.setChecked(preferences().getBoolean(PREF_PHONE_BATTERY, true));
+        phoneBatteryCheckBox.setChecked(preferences().getBoolean(PairingSession.KEY_PHONE_BATTERY, true));
         batterySeekBar.setVisibility(phoneBatteryCheckBox.isChecked() ? View.GONE : View.VISIBLE);
         phoneBatteryCheckBox.setOnCheckedChangeListener(new OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(final CompoundButton buttonView, final boolean isChecked) {
-                preferences().edit().putBoolean(PREF_PHONE_BATTERY, isChecked).apply();
+                preferences().edit().putBoolean(PairingSession.KEY_PHONE_BATTERY, isChecked).apply();
                 batterySeekBar.setVisibility(isChecked ? View.GONE : View.VISIBLE);
                 updateBatteryLevel();
             }
@@ -157,18 +159,49 @@ public class KindleClickActivity extends AbstractBleActivity {
         systemFilter.addAction(Intent.ACTION_SCREEN_ON);
         systemFilter.addAction(Intent.ACTION_SCREEN_OFF);
         systemFilter.addAction(Intent.ACTION_USER_PRESENT);
+        systemFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         // Exported: SystemUI sends USER_PRESENT, and a non-exported receiver only gets the system's broadcasts.
         // These are all protected broadcasts, so no app can send them.
         ContextCompat.registerReceiver(this, systemReceiver, systemFilter, ContextCompat.RECEIVER_EXPORTED);
 
         updateBatteryLevel();
+        pairingButton = findViewById(id.pairingButton);
+        pairingButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(final View view) { showFreshPairingInstructions(); }
+        });
         updateStatus();
     }
 
     @Override
     void setupBlePeripheralProvider() {
+        final PairingSession session = pairingSession();
+        if (!session.hasEnrolledDevice() && !session.isPairingArmed()) {
+            runOnUiThread(statusUpdater);
+            return;
+        }
+        if (kindleClick != null) return;
         kindleClick = new KindleClickPeripheral(this);
         kindleClick.setDeviceName(getString(string.app_name));
+        kindleClick.setConnectionPolicy(new HidPeripheral.ConnectionPolicy() {
+            @Override public boolean allowConnection(@NonNull final BluetoothDevice device) {
+                final String address = device.getAddress();
+                final int bondState;
+                try {
+                    bondState = device.getBondState();
+                } catch (final SecurityException permissionRevoked) {
+                    pairingStatusOverride = getString(string.pairing_permission_required);
+                    runOnUiThread(statusUpdater);
+                    return false;
+                }
+                final boolean allow = session.allowConnection(address, bondState);
+                if (!allow) {
+                    pairingStatusOverride = getString(string.pairing_existing_bond);
+                    runOnUiThread(statusUpdater);
+                }
+                return allow;
+            }
+
+        });
         kindleClick.setConnectionStateCallback(new HidPeripheral.ConnectionStateCallback() {
             @Override
             public void onConnectionStateChanged(@NonNull final HidPeripheral.ConnectionState connectionState) {
@@ -181,10 +214,10 @@ public class KindleClickActivity extends AbstractBleActivity {
                 // The Kindle discovered the remote again: it now uses the current handles
                 final int[] handles = kindleClick.getGattHandles();
                 if (handles != null) {
-                    preferences().edit()
-                            .putString(PREF_KINDLE_ADDRESS, device.getAddress())
-                            .putString(PREF_KINDLE_HANDLES, Arrays.toString(handles))
-                            .apply();
+                    if (session.onInputSubscribed(device.getAddress())
+                            || session.isEnrolledAddress(device.getAddress())) {
+                        saveEnrolledDevice(device.getAddress(), handles);
+                    }
                 }
                 runOnUiThread(statusUpdater);
             }
@@ -237,7 +270,67 @@ public class KindleClickActivity extends AbstractBleActivity {
     }
 
     private SharedPreferences preferences() {
-        return getPreferences(MODE_PRIVATE);
+        return getSharedPreferences(PairingSession.PREFERENCES_NAME, MODE_PRIVATE);
+    }
+
+    private PairingSession pairingSession() {
+        if (pairingSession == null) {
+            String address;
+            try {
+                address = preferences().getString(PairingSession.KEY_APPROVED_ADDRESS, null);
+            } catch (final ClassCastException malformed) {
+                address = null;
+            }
+            pairingSession = new PairingSession(address);
+            if (address != null && !PairingSession.isValidAddress(address)) {
+                preferences().edit()
+                        .remove(PairingSession.KEY_APPROVED_ADDRESS)
+                        .remove(PairingSession.KEY_GATT_HANDLES)
+                        .apply();
+            }
+        }
+        return pairingSession;
+    }
+
+    private void saveEnrolledDevice(final String address, final int[] handles) {
+        preferences().edit()
+                .putString(PairingSession.KEY_APPROVED_ADDRESS, address)
+                .putString(PairingSession.KEY_GATT_HANDLES, Arrays.toString(handles))
+                .apply();
+        pairingStatusOverride = null;
+    }
+
+    private String savedHandles() {
+        try {
+            return preferences().getString(PairingSession.KEY_GATT_HANDLES, null);
+        } catch (final ClassCastException malformed) {
+            preferences().edit().remove(PairingSession.KEY_GATT_HANDLES).apply();
+            return "<invalid>";
+        }
+    }
+
+    private void showFreshPairingInstructions() {
+        new AlertDialog.Builder(this)
+                .setTitle(string.pairing_dialog_title)
+                .setMessage(string.pairing_dialog_message)
+                .setNeutralButton(string.open_bluetooth_settings, (dialog, which) ->
+                        startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
+                .setNegativeButton(string.cancel, null)
+                .setPositiveButton(string.start_pairing, (dialog, which) -> startFreshPairing())
+                .show();
+    }
+
+    private void startFreshPairing() {
+        stopRemote();
+        final PairingSession session = pairingSession();
+        session.beginFreshPairing();
+        preferences().edit()
+                .remove(PairingSession.KEY_APPROVED_ADDRESS)
+                .remove(PairingSession.KEY_GATT_HANDLES)
+                .apply();
+        pairingStatusOverride = null;
+        setupBlePeripheralProvider();
+        updateStatus();
     }
 
     private final Runnable statusUpdater = new Runnable() {
@@ -251,6 +344,23 @@ public class KindleClickActivity extends AbstractBleActivity {
         if (statusText == null || isDestroyed()) {
             return;
         }
+        final PairingSession session = pairingSession();
+        if (pairingButton != null) {
+            pairingButton.setVisibility(View.VISIBLE);
+            pairingButton.setText(session.hasEnrolledDevice() ? string.pairing_again : string.pairing_setup);
+        }
+        if (pairingStatusOverride != null) {
+            statusText.setText(pairingStatusOverride);
+            return;
+        }
+        if (!session.hasEnrolledDevice() && !session.isPairingArmed()) {
+            statusText.setText(string.pairing_required);
+            return;
+        }
+        if (session.isPairingArmed() && !session.hasEnrolledDevice()) {
+            statusText.setText(string.pairing_in_progress);
+            return;
+        }
         final int[] handles = kindleClick == null ? null : kindleClick.getGattHandles();
         if (handles == null) {
             statusText.setText(restartWhenBluetoothOn ? string.status_bluetooth_off : string.status_starting);
@@ -261,14 +371,14 @@ public class KindleClickActivity extends AbstractBleActivity {
             }
             return;
         }
-        final String kindleHandles = preferences().getString(PREF_KINDLE_HANDLES, null);
+        final String kindleHandles = savedHandles();
         final boolean connected = isKindleConnected();
 
         if (handles[0] > MAX_KINDLE_HANDLE || handles[1] > MAX_KINDLE_HANDLE) {
             statusText.setText(string.status_handles_too_high);
         } else if (!connected) {
             statusText.setText(kindleClick.hasStaleLink() ? string.status_stale_link : string.status_waiting);
-        } else if (kindleHandles != null && !kindleHandles.equals(Arrays.toString(handles))) {
+        } else if (PairingSession.handlesChanged(kindleHandles, handles)) {
             statusText.setText(string.status_handles_moved);
         } else {
             statusText.setText(string.status_connected);
@@ -280,20 +390,15 @@ public class KindleClickActivity extends AbstractBleActivity {
      */
     @SuppressLint("MissingPermission") // the remote only starts once Bluetooth permissions are granted
     private boolean isKindleConnected() {
-        final String address = preferences().getString(PREF_KINDLE_ADDRESS, null);
-        final BluetoothAdapter adapter = ((BluetoothManager) getSystemService(BLUETOOTH_SERVICE)).getAdapter();
-        if (address == null || adapter.getRemoteDevice(address).getBondState() != BluetoothDevice.BOND_BONDED) {
-            // Kindle not known yet, or paired again since (it is saved when it subscribes, which it does when
-            // it pairs or connects after waking): count any bonded or subscribed device
-            return kindleClick.isConnected();
-        }
-        return kindleClick.isConnected(address);
+        final String address = pairingSession().enrolledAddress();
+        return address != null && kindleClick != null && kindleClick.isConnected(address);
     }
 
     private void stopRemote() {
         if (kindleClick != null) {
             kindleClick.setConnectionStateCallback(null);
             kindleClick.setSubscriptionCallback(null);
+            kindleClick.setConnectionPolicy(null);
             kindleClick.stopAdvertising();
             kindleClick = null;
         }
@@ -303,8 +408,8 @@ public class KindleClickActivity extends AbstractBleActivity {
      * Report the phone's battery level, or the level set with the slider
      */
     private void updateBatteryLevel() {
-        final int level = preferences().getBoolean(PREF_PHONE_BATTERY, true) && phoneBatteryLevel >= 0
-                ? phoneBatteryLevel : preferences().getInt(PREF_BATTERY_LEVEL, 100);
+        final int level = preferences().getBoolean(PairingSession.KEY_PHONE_BATTERY, true) && phoneBatteryLevel >= 0
+                ? phoneBatteryLevel : preferences().getInt(PairingSession.KEY_BATTERY_LEVEL, 100);
         if (kindleClick != null) {
             kindleClick.setBatteryLevel(level);
         }
@@ -316,6 +421,22 @@ public class KindleClickActivity extends AbstractBleActivity {
     private final BroadcastReceiver systemReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(final Context context, final Intent intent) {
+            if (BluetoothDevice.ACTION_BOND_STATE_CHANGED.equals(intent.getAction())) {
+                final BluetoothDevice device = IntentCompat.getParcelableExtra(
+                        intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
+                if (device != null) {
+                    final int bondState = intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1);
+                    final boolean candidateCanceled = bondState == BluetoothDevice.BOND_NONE
+                            && pairingSession().isPairingCandidate(device.getAddress());
+                    if (pairingSession().onBondStateChanged(device.getAddress(), bondState)) {
+                        final int[] handles = kindleClick == null ? null : kindleClick.getGattHandles();
+                        if (handles != null) saveEnrolledDevice(device.getAddress(), handles);
+                    }
+                    if (candidateCanceled) pairingStatusOverride = getString(string.pairing_existing_bond);
+                    runOnUiThread(statusUpdater);
+                }
+                return;
+            }
             if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                 // Awake again, maybe with a call or an alarm on screen instead of the remote: give the keys back
                 // (unless the phone is already asleep again)

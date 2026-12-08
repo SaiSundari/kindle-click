@@ -21,4 +21,15 @@
     <string name="status_handles_too_high">This phone\'s Bluetooth layout is incompatible with the Kindle\'s 8-bit handle limit. Restart Bluetooth on the phone.</string>
     <string name="status_bluetooth_off">Bluetooth is off. The remote will restart when Bluetooth is back on.</string>
     <string name="status_connected">Kindle connected. Volume UP advances; volume DOWN goes back, including while the screen is off.</string>
+    <string name="pairing_setup">Set up fresh Kindle pairing</string>
+    <string name="pairing_again">Pair a new Kindle</string>
+    <string name="pairing_in_progress">Pairing setup is active. Choose this remote on the Kindle and confirm the pairing code.</string>
+    <string name="pairing_required">Set up pairing with your Kindle to start the remote.</string>
+    <string name="pairing_existing_bond">This Central was not enrolled through fresh pairing. Forget the remote on the Kindle and forget the Kindle in Android Bluetooth settings, then try again.</string>
+    <string name="pairing_permission_required">Bluetooth permission is unavailable. Re-enable Bluetooth permissions for Sai\'s Matcha Kindle in Android app settings, then retry setup.</string>
+    <string name="pairing_dialog_title">Pair Sai\'s Matcha Kindle</string>
+    <string name="pairing_dialog_message">For a fresh pairing, first forget Sai\'s Matcha Kindle (or Kindle Click) on the Kindle under Settings › Wi-Fi &amp; Bluetooth › Bluetooth devices. Also forget the Kindle in Android Bluetooth settings if it appears there. Android may keep Bluetooth bonds independently of this app; the app cannot erase them. Then start pairing here and choose the phone\'s Bluetooth name on the Kindle.</string>
+    <string name="open_bluetooth_settings">Phone Bluetooth settings</string>
+    <string name="start_pairing">I removed old pairings — start</string>
+    <string name="cancel">Cancel</string>
 </resources>
